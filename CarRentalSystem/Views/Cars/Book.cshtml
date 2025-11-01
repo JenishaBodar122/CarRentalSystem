@@ -1,0 +1,122 @@
+@model CarRentalSystem.Models.Booking
+@{
+    ViewData["Title"] = "Book Car";
+    var car = ViewBag.Car as CarRentalSystem.Models.Car;
+    if (car == null)
+    {
+        <div class="alert alert-danger">Car information not found.</div>
+        return;
+    }
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0"><i class="fas fa-calendar-check"></i> Book Your Car</h3>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Car Info -->
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <img src="@car.ImageUrl" class="img-fluid rounded" alt="@car.Brand @car.Model" onerror="this.src='/images/cars/default.jpg'">
+                        </div>
+                        <div class="col-md-8">
+                            <h4>@car.Brand @car.Model</h4>
+                            <p class="text-muted">@car.Description</p>
+                            <div class="d-flex justify-content-between">
+                                <span class="badge bg-primary">@car.Type</span>
+                                <h4 class="text-primary mb-0">$@car.PricePerDay/day</h4>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Booking Form -->
+                    <form asp-controller="Booking" asp-action="Create" method="post" id="bookingForm">
+                        <input type="hidden" asp-for="CarId" value="@car.Id" />
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label asp-for="StartDate" class="form-label fw-bold">Start Date</label>
+                                <input asp-for="StartDate" type="date" class="form-control" id="startDate" min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                                <span asp-validation-for="StartDate" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="EndDate" class="form-label fw-bold">End Date</label>
+                                <input asp-for="EndDate" type="date" class="form-control" id="endDate" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" required />
+                                <span asp-validation-for="EndDate" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- Price Calculation -->
+                        <div class="card bg-light mb-4">
+                            <div class="card-body">
+                                <h5>Booking Summary</h5>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Price per day:</span>
+                                    <span class="fw-bold">$@car.PricePerDay</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Number of days:</span>
+                                    <span class="fw-bold" id="totalDays">0</span>
+                                </div>
+                                <hr>
+                                <div class="d-flex justify-content-between">
+                                    <h5>Total Amount:</h5>
+                                    <h5 class="text-primary" id="totalPrice">$0.00</h5>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-check"></i> Confirm Booking
+                            </button>
+                            <a asp-controller="Cars" asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        const pricePerDay = @car.PricePerDay;
+        const startDateInput = document.getElementById('startDate');
+        const endDateInput = document.getElementById('endDate');
+        const totalDaysSpan = document.getElementById('totalDays');
+        const totalPriceSpan = document.getElementById('totalPrice');
+
+        function calculatePrice() {
+            const startDate = new Date(startDateInput.value);
+            const endDate = new Date(endDateInput.value);
+
+            if (startDate && endDate && endDate > startDate) {
+                const timeDiff = endDate - startDate;
+                const days = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+                const total = days * pricePerDay;
+
+                totalDaysSpan.textContent = days;
+                totalPriceSpan.textContent = '$' + total.toFixed(2);
+            } else {
+                totalDaysSpan.textContent = '0';
+                totalPriceSpan.textContent = '$0.00';
+            }
+        }
+
+        startDateInput.addEventListener('change', function() {
+            endDateInput.min = new Date(new Date(this.value).getTime() + 86400000).toISOString().split('T')[0];
+            calculatePrice();
+        });
+
+        endDateInput.addEventListener('change', calculatePrice);
+    </script>
+}

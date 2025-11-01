@@ -1,0 +1,132 @@
+@model CarRentalSystem.Models.Car
+@{
+    ViewData["Title"] = "Add New Car";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0"><i class="fas fa-plus"></i> Add New Car</h3>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="CreateCar" method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="Brand" class="form-label fw-bold"></label>
+                                <input asp-for="Brand" class="form-control" placeholder="e.g., Toyota" />
+                                <span asp-validation-for="Brand" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Model" class="form-label fw-bold"></label>
+                                <input asp-for="Model" class="form-control" placeholder="e.g., Camry" />
+                                <span asp-validation-for="Model" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Type" class="form-label fw-bold"></label>
+                                <select asp-for="Type" class="form-select">
+                                    <option value="">Select Type</option>
+                                    <option value="Sedan">Sedan</option>
+                                    <option value="SUV">SUV</option>
+                                    <option value="Sports">Sports</option>
+                                    <option value="Hatchback">Hatchback</option>
+                                    <option value="Luxury">Luxury</option>
+                                    <option value="Van">Van</option>
+                                </select>
+                                <span asp-validation-for="Type" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Year" class="form-label fw-bold"></label>
+                                <input asp-for="Year" class="form-control" placeholder="e.g., 2024" />
+                                <span asp-validation-for="Year" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="PricePerDay" class="form-label fw-bold"></label>
+                                <input asp-for="PricePerDay" class="form-control" placeholder="0.00" step="0.01" />
+                                <span asp-validation-for="PricePerDay" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-12">
+                                <label asp-for="Description" class="form-label fw-bold"></label>
+                                <textarea asp-for="Description" class="form-control" rows="3" placeholder="Brief description of the car"></textarea>
+                                <span asp-validation-for="Description" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="imageFile" class="form-label fw-bold">Car Image</label>
+                                <input type="file" id="imageFile" name="imageFile" class="form-control" accept="image/*" onchange="previewImage(event)" />
+                                <small class="text-muted">Upload car image (JPG, PNG, max 5MB)</small>
+                            </div>
+
+                            <div class="col-12 text-center" id="imagePreviewContainer" style="display:none;">
+                                <img id="imagePreview" src="" class="img-thumbnail mt-3" style="max-width: 300px; max-height: 200px;" alt="Image Preview">
+                                <p class="text-muted mt-2">Image Preview</p>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Availability" class="form-label fw-bold d-block">Availability</label>
+                                <div class="form-check form-switch mt-2">
+                                    <input asp-for="Availability" class="form-check-input" role="switch" />
+                                    <label asp-for="Availability" class="form-check-label">Available for rent</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save"></i> Add Car
+                            </button>
+                            <a asp-action="Cars" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                // Validate file size (5MB max)
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('File size must be less than 5MB');
+                    event.target.value = '';
+                    document.getElementById('imagePreviewContainer').style.display = 'none';
+                    return;
+                }
+
+                // Validate file type
+                const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+                if (!validTypes.includes(file.type)) {
+                    alert('Please upload a valid image file (JPG, PNG, or GIF)');
+                    event.target.value = '';
+                    document.getElementById('imagePreviewContainer').style.display = 'none';
+                    return;
+                }
+
+                // Show preview
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('imagePreview').src = e.target.result;
+                    document.getElementById('imagePreviewContainer').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+    </script>
+}

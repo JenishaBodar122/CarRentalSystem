@@ -1,0 +1,206 @@
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<div class="container-fluid py-4">
+    <h1 class="mb-4"><i class="fas fa-chart-bar"></i> Reports & Analytics</h1>
+
+    <!-- Revenue Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card bg-gradient-primary text-white shadow">
+                <div class="card-body p-4">
+                    <h5 class="text-uppercase mb-3">Total Revenue</h5>
+                    <h2 class="mb-0">$@ViewBag.TotalRevenue.ToString("N2")</h2>
+                    <small>All time earnings</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-gradient-success text-white shadow">
+                <div class="card-body p-4">
+                    <h5 class="text-uppercase mb-3">This Month's Revenue</h5>
+                    <h2 class="mb-0">$@ViewBag.MonthlyRevenue.ToString("N2")</h2>
+                    <small>@DateTime.Now.ToString("MMMM yyyy")</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bookings by Status -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Bookings by Status</h5>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.BookingsByStatus != null && ((IEnumerable<dynamic>)ViewBag.BookingsByStatus).Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-borderless">
+                                <tbody>
+                                    @foreach (var item in ViewBag.BookingsByStatus)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @if (item.Status == "Confirmed")
+                                                {
+                                                    <span class="badge bg-success">@item.Status</span>
+                                                }
+                                                else if (item.Status == "Cancelled")
+                                                {
+                                                    <span class="badge bg-danger">@item.Status</span>
+                                                }
+                                                else if (item.Status == "Completed")
+                                                {
+                                                    <span class="badge bg-info">@item.Status</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-warning">@item.Status</span>
+                                                }
+                                            </td>
+                                            <td class="text-end">
+                                                <strong>@item.Count bookings</strong>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center">No booking data available</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Cars -->
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-trophy"></i> Top Rented Cars</h5>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.TopCars != null && ((IEnumerable<dynamic>)ViewBag.TopCars).Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-borderless">
+                                <tbody>
+                                    @{ int rank = 1; }
+                                    @foreach (var item in ViewBag.TopCars)
+                                    {
+                                        <tr>
+                                            <td class="text-center" style="width: 40px;">
+                                                @if (rank == 1)
+                                                {
+                                                    <span class="badge bg-warning text-dark">🥇</span>
+                                                }
+                                                else if (rank == 2)
+                                                {
+                                                    <span class="badge bg-secondary">🥈</span>
+                                                }
+                                                else if (rank == 3)
+                                                {
+                                                    <span class="badge bg-warning text-dark">🥉</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-light text-dark">@rank</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <strong>@item.Car.Brand @item.Car.Model</strong>
+                                            </td>
+                                            <td class="text-end">
+                                                <span class="badge bg-primary">@item.BookingCount bookings</span>
+                                            </td>
+                                        </tr>
+                                        rank++;
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center">No booking data available</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Stats -->
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> System Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <i class="fas fa-calendar-check fa-3x text-primary mb-2"></i>
+                            @{
+                                var totalBookingsCount = 0;
+                                foreach (var item in ViewBag.BookingsByStatus)
+                                {
+                                    totalBookingsCount += item.Count;
+                                }
+                            }
+                            <h4>@totalBookingsCount</h4>
+                            <p class="text-muted">Total Bookings</p>
+                        </div>
+                        <div class="col-md-3">
+                            <i class="fas fa-car fa-3x text-success mb-2"></i>
+                            @{
+                                var topCarsCount = 0;
+                                foreach (var item in ViewBag.TopCars)
+                                {
+                                    topCarsCount++;
+                                }
+                            }
+                            <h4>@topCarsCount</h4>
+                            <p class="text-muted">Active Cars</p>
+                        </div>
+                        <div class="col-md-3">
+                            <i class="fas fa-dollar-sign fa-3x text-warning mb-2"></i>
+                            @{
+                                var avgBookingValue = "0.00";
+                                var confirmedCount = 0;
+                                foreach (var item in ViewBag.BookingsByStatus)
+                                {
+                                    if (item.Status == "Confirmed" || item.Status == "Completed")
+                                    {
+                                        confirmedCount += item.Count;
+                                    }
+                                }
+                                if (confirmedCount > 0 && ViewBag.TotalRevenue > 0)
+                                {
+                                    avgBookingValue = ((decimal)ViewBag.TotalRevenue / confirmedCount).ToString("F2");
+                                }
+                            }
+                            <h4>$@avgBookingValue</h4>
+                            <p class="text-muted">Avg. Booking Value</p>
+                        </div>
+                        <div class="col-md-3">
+                            <i class="fas fa-chart-line fa-3x text-info mb-2"></i>
+                            <h4>$@ViewBag.MonthlyRevenue.ToString("N2")</h4>
+                            <p class="text-muted">Monthly Revenue</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>

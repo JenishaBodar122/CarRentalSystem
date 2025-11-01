@@ -1,0 +1,140 @@
+@model CarRentalSystem.Models.Booking
+@{
+    ViewData["Title"] = "Booking Details";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0"><i class="fas fa-file-invoice"></i> Booking Details</h3>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Booking Status -->
+                    <div class="text-center mb-4">
+                        @if (Model.Status == "Confirmed")
+                        {
+                            <span class="badge bg-success fs-5">@Model.Status</span>
+                        }
+                        else if (Model.Status == "Cancelled")
+                        {
+                            <span class="badge bg-danger fs-5">@Model.Status</span>
+                        }
+                        else if (Model.Status == "Completed")
+                        {
+                            <span class="badge bg-info fs-5">@Model.Status</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning fs-5">@Model.Status</span>
+                        }
+                    </div>
+
+                    <!-- Car Details -->
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <img src="@Model.Car.ImageUrl" class="img-fluid rounded" alt="@Model.Car.Brand @Model.Car.Model" onerror="this.src='/images/cars/default.jpg'">
+                        </div>
+                        <div class="col-md-8">
+                            <h4>@Model.Car.Brand @Model.Car.Model</h4>
+                            <p class="text-muted">@Model.Car.Description</p>
+                            <span class="badge bg-primary">@Model.Car.Type</span>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Booking Information -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Booking ID</h6>
+                            <p class="fw-bold">#@Model.Id</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Booked On</h6>
+                            <p class="fw-bold">@Model.CreatedAt.ToString("MMMM dd, yyyy")</p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Start Date</h6>
+                            <p class="fw-bold"><i class="fas fa-calendar text-primary"></i> @Model.StartDate.ToString("MMMM dd, yyyy")</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">End Date</h6>
+                            <p class="fw-bold"><i class="fas fa-calendar text-primary"></i> @Model.EndDate.ToString("MMMM dd, yyyy")</p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Duration</h6>
+                            <p class="fw-bold">@Model.TotalDays day(s)</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Price per Day</h6>
+                            <p class="fw-bold">$@Model.Car.PricePerDay</p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Customer Information (Admin view only) -->
+                    @if (Context.Session.GetString("UserRole") == "Admin")
+                    {
+                        <h5 class="mb-3">Customer Information</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <h6 class="text-muted">Name</h6>
+                                <p class="fw-bold">@Model.User.Name</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-muted">Email</h6>
+                                <p class="fw-bold">@Model.User.Email</p>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <h6 class="text-muted">Phone</h6>
+                                <p class="fw-bold">@Model.User.Phone</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-muted">Address</h6>
+                                <p class="fw-bold">@Model.User.Address</p>
+                            </div>
+                        </div>
+                        <hr>
+                    }
+
+                    <!-- Total Amount -->
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h4 class="mb-0">Total Amount:</h4>
+                                <h3 class="text-primary mb-0">$@Model.TotalPrice.ToString("F2")</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="d-grid gap-2 mt-4">
+                        @if (Context.Session.GetString("UserRole") == "Admin")
+                        {
+                            <a asp-controller="Admin" asp-action="Bookings" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to All Bookings
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Booking" asp-action="MyBookings" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to My Bookings
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
