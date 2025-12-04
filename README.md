@@ -1,0 +1,3 @@
+A Car rental system project that is built with ASP.NET core MVC which allows users to browse , book & rent vehicles online. It includes both Customer facing features & Admin capabilities.
+& other core features for customers: user login & registration, browse available cars by type (sedan, SUV , sports), view car details (brand , year , model , Price, description) , create booking with date selection, view booking history & status, automatic price calculation based on rental duration.
+core features for Admin : manage car inventory (Add, Delete, Edit),view & manage all bookings, change booking status (pending -> confirmed -> completed/ cancelled), user management capabilities.
